@@ -48,6 +48,8 @@ xatu_sentry_config: |
       - execution_payload_available
   beaconCommittees:
     enabled: true
+  otlp:
+    enabled: true
   outputs:
     - name: grpc
       type: xatu
@@ -65,6 +67,9 @@ lighthouse_container_env:
   VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: "http://{{ xatu_sentry_container_name }}:4317"
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -85,12 +90,18 @@ lighthouse_container_command_extra_simple_args:
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
   - --allow-insecure-genesis-sync
   - --subscribe-all-subnets
+  - --telemetry-events=pq
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
   - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
+lighthouse_validator_container_env:
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: "http://{{ xatu_sentry_container_name }}:4317"
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
 lighthouse_validator_container_command_extra_args:
   - --testnet-dir=/network-config
+  - --telemetry-events=pq
   - --graffiti={{ inventory_hostname }}
   - --vrf-state-url={{ pq_vrf_state_path }}
   - --xmss-cache-url={{ pq_xmss_cache_path }}
