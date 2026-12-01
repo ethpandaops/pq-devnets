@@ -22,6 +22,28 @@ validator_bls_sync_files:
 
 # role: ethpandaops.general.ethereum_node
 ethereum_node_cl: prysm
+
+# role: ethpandaops.general.xatu_sentry
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+  beaconCommittees:
+    enabled: true
+  otlp:
+    enabled: true
+  outputs:
+    - name: grpc
+      type: xatu
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
 prysm_container_tty: true
 prysm_pprof_enabled: true
 prysm_validator_container_tty: true
@@ -33,6 +55,9 @@ prysm_container_env:
   VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
   VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
   LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
 prysm_container_volumes:
   - "{{ prysm_datadir }}:/data"
   - "{{ prysm_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -49,6 +74,7 @@ prysm_container_command_extra_simple_args:
   - --min-sync-peers=1
   - --verbosity=debug
   - --subscribe-all-subnets
+  - --telemetry-events=pq
   # Devnet peers are few and often share a /24, which prysm's colocation limit
   # would otherwise treat as a sybil cluster and refuse to peer with.
   - --p2p-colocation-whitelist=0.0.0.0/0,::/0
