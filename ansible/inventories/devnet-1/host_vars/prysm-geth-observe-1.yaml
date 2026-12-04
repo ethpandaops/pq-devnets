@@ -6,3 +6,16 @@ prysm_container_volumes:
   - "{{ prysm_datadir }}/pq-timing:/pq-timing"
 prysm_container_command_extra_args: >-
   {{ prysm_container_command_extra_simple_args + prysm_container_command_extra_bootnode_args + ['--pq-measurement', '--pq-timing-output=/pq-timing'] }}
+
+# role: ethpandaops.general.brakebear
+brakebear_container_image: ghcr.io/ethpandaops/brakebear:uplink-shaping-dc0771b
+brakebear_shaping_config: |
+  log_level: "info"
+  uplink:
+    enabled: true
+    network: "{{ docker_network_name }}"
+    download_rate: {{ brakebear_download_speed }}
+    upload_rate: {{ brakebear_upload_speed }}
+    clients:
+      - name: "{{ prysm_container_name }}"
+      - name: "{{ geth_container_name }}"
