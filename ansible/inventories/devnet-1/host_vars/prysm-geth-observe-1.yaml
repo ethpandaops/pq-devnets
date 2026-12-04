@@ -8,7 +8,7 @@ prysm_container_command_extra_args: >-
   {{ prysm_container_command_extra_simple_args + prysm_container_command_extra_bootnode_args + ['--pq-measurement', '--pq-timing-output=/pq-timing'] }}
 
 # role: ethpandaops.general.brakebear
-brakebear_container_image: ghcr.io/ethpandaops/brakebear:uplink-shaping-29f5867
+brakebear_container_image: ghcr.io/ethpandaops/brakebear:uplink-shaping-235279d
 brakebear_shaping_config: |
   log_level: "info"
   uplink:
