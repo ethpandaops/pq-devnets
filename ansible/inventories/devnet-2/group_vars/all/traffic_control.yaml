@@ -1,0 +1,23 @@
+bandwidth_validator_count: "{{ (validator_end | default(0) | int) - (validator_start | default(0) | int) }}"
+bandwidth_tier: >-
+  {{ 'none' if bandwidth_validator_count | int == 0
+     else 'small' if bandwidth_validator_count | int <= 32
+     else 'large' if bandwidth_validator_count | int < 128
+     else 'supernode' }}
+bandwidth_tiers:
+  small:
+    rate_download: 50mbit
+    rate_upload: 15mbit
+    latency: 40ms
+    jitter: 10ms
+  large:
+    rate_download: 100mbit
+    rate_upload: 50mbit
+    latency: 15ms
+    jitter: 5ms
+  supernode:
+    rate_download: 1000mbit
+    rate_upload: 1000mbit
+traffic_control_rules: >-
+  {{ [{'interface': 'eth0'} | combine(bandwidth_tiers[bandwidth_tier])]
+     if bandwidth_tier in bandwidth_tiers else [] }}

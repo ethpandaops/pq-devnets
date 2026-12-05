@@ -108,6 +108,9 @@
       tags: [ethereum, ethereum_node]
     - role: ethpandaops.general.brakebear
       tags: [brakebear]
+    - role: ethpandaops.general.traffic_control
+      when: traffic_control_rules | default([]) | length > 0
+      tags: [traffic_control]
 
 - hosts: bootnode
   become: true

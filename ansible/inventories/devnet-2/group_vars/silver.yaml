@@ -1,0 +1,79 @@
+# role: ethpandaops.general.bootstrap
+silver_extra_github_users: []  # handles not yet in the coredevs registry
+bootstrap_default_user_authorized_keys_github_team_cl: >-
+  {{ (query('ethpandaops.general.url_cached', coredevs_api_url ~ '/api/v1/users/silver?format=txt', errors='ignore') | default([], true) | select | list)
+     + silver_extra_github_users }}
+
+# role: validator_keys
+validator_keys_sync_files:
+  - src: "{{ inventory_dir }}/files/validator_keys/{{ inventory_hostname }}/keys/"
+    dest: "{{ silver_validator_datadir }}/keys/"
+  - src: "{{ inventory_dir }}/files/validator_keys/{{ inventory_hostname }}/secrets/"
+    dest: "{{ silver_validator_datadir }}/secrets/"
+
+# role: ethpandaops.general.ethereum_node
+ethereum_node_cl: silver
+ethereum_node_cl_validator_enabled: true
+ethereum_node_external_builder_enabled: false
+
+# role: ethpandaops.general.xatu_sentry
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+  beaconCommittees:
+    enabled: true
+  otlp:
+    enabled: true
+  outputs:
+    - name: grpc
+      type: xatu
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
+# role: ethpandaops.general.silver
+silver_container_name: beacon
+silver_container_image: "{{ default_ethereum_client_images.silver }}"
+silver_container_env:
+  VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
+  VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
+  LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
+  LOG_STDOUT: "1"
+  RUST_LOG: info
+  XDG_DATA_HOME: /runtime
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+silver_container_volumes:
+  - "{{ silver_datadir }}:/data"
+  - "{{ silver_config_path }}:/config:ro"
+  - "{{ silver_runtime_path }}:/runtime"
+  - "{{ silver_auth_jwt_path }}:/execution-auth.jwt:ro"
+  - "{{ eth_testnet_config_dir }}:/network-config:ro"
+silver_container_command:
+  - --config=/config/silver.toml
+silver_container_command_extra_args:
+  - --network=/network-config
+  - --telemetry-events=pq,cl,bandwidth
+  - --telemetry-endpoint=http://xatu-sentry:4317
+silver_config_extra: |
+  chain_config.bootstrap_enrs = {{ ethereum_cl_bootnodes | to_json }}
+silver_container_pull: true
+silver_validator_container_name: validator
+silver_validator_datadir: /data/silver-validator
+silver_validator_container_env:
+  LOG_STDOUT: "1"
+  RUST_LOG: info
+  XDG_DATA_HOME: /validator-data/runtime
+silver_validator_container_volumes:
+  - "{{ silver_validator_datadir }}:/validator-data"
+  - "{{ eth_testnet_config_dir }}:/network-config:ro"
+  - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
+silver_validator_container_command_extra_args:
+  - --network=/network-config
+  - --graffiti={{ inventory_hostname }}
+  - --vrf-state-url={{ pq_vrf_state_path }}

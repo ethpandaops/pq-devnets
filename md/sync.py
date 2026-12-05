@@ -53,10 +53,8 @@ def hackmd(method, path="", body=None):
     }
     data = None
     if body is not None:
-        data = json.dumps(body).encode()
-        if len(data) > 8000:
-            data = gzip.compress(data)
-            headers["Content-Encoding"] = "gzip"
+        data = gzip.compress(json.dumps(body).encode())
+        headers["Content-Encoding"] = "gzip"
     req = urllib.request.Request(
         f"{API}/{path}" if path else API,
         data=data,
