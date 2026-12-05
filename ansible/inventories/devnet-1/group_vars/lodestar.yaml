@@ -80,5 +80,6 @@ lodestar_validator_container_command_extra_args:
   - --graffiti={{ inventory_hostname }}
   - --vrfStateUrl={{ pq_vrf_state_path }}
   - --xmssCacheUrl={{ pq_xmss_cache_path }}
+  - --builder.selection=executiononly
 lodestar_validator_datadir: /data/lodestar-validator
 lodestar_container_pull: true
