@@ -81,6 +81,8 @@ telemetry_extra_events_list: "{{ telemetry_extra_events.split(',') | select | li
 telemetry_vote_events_enabled: false
 telemetry_events: >-
   {{ (['pq', 'cl'] + (['cl-ptc', 'cl-attestation'] if telemetry_vote_events_enabled | bool else []) + telemetry_extra_events_list) | join(',') }}
+telemetry_hardware_ref: >-
+  host:{{ cloud }}/{{ cloud_region }};cpu={{ ansible_facts.processor[2] | default('unknown') }};vcpus={{ ansible_facts.processor_vcpus | default('unknown') }};mem={{ ansible_facts.memtotal_mb | default('unknown') }}MiB
 telemetry_vote_slot_args: >-
   {{ ['--telemetry-ptc-slots=6,10,18,26', '--telemetry-attestation-slots=4,8,16,24'] if telemetry_vote_events_enabled | bool else [] }}
 

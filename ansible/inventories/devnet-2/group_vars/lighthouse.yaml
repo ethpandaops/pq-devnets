@@ -31,6 +31,8 @@ lighthouse_container_image: "{{ default_ethereum_client_images.lighthouse }}"
 lighthouse_cl_producer_ref: ""
 lighthouse_cl_resource_attributes: >-
   {{ 'eth.node.id=' ~ inventory_hostname
+     ~ ',eth.deployment.ref=deployment:' ~ inventory_hostname
+     ~ ',eth.subscription_config.ref=subnets:' ~ ('all' if ethereum_node_cl_supernode_enabled | bool else 'validator-duties')
      ~ (',eth.cl.producer.ref=' ~ lighthouse_cl_producer_ref
         if lighthouse_cl_producer_ref | length > 0 and ethereum_node_cl_validator_enabled | bool else '') }}
 lighthouse_container_env: >-
@@ -49,6 +51,7 @@ lighthouse_container_env_base:
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
   OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
+  PQ_MEASUREMENT_HARDWARE_REF: "{{ telemetry_hardware_ref }}"
 lighthouse_container_volumes:
   - "{{ lighthouse_datadir }}:/data"
   - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
@@ -79,6 +82,7 @@ lighthouse_validator_container_env:
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
   OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+  PQ_MEASUREMENT_HARDWARE_REF: "{{ telemetry_hardware_ref }}"
 lighthouse_validator_container_command_extra_args:
   - --testnet-dir=/network-config
   - --telemetry-events=pq

@@ -34,6 +34,7 @@ teku_container_env:
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
   OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
   OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+  PQ_MEASUREMENT_HARDWARE_REF: "{{ telemetry_hardware_ref }}"
 teku_container_volumes:
   - "{{ teku_datadir }}:/data"
   - "{{ teku_auth_jwt_path }}:/execution-auth.jwt:ro"
