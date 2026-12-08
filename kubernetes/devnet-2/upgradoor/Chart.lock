@@ -1,0 +1,6 @@
+dependencies:
+- name: upgradoor
+  repository: https://ethpandaops.github.io/ethereum-helm-charts
+  version: 0.2.0
+digest: sha256:39b5e5bec5219371b3e5dfccf247007a81e0275efd9ebda50c9489787eb0baaa
+generated: "2026-12-08T11:51:26.576625+01:00"
