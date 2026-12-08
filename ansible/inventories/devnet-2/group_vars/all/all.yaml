@@ -47,7 +47,7 @@ ethereum_genesis_generator_config_ref: pq
 ethereum_genesis_generator_container_volumes:
   - "{{ pq_keys_local_dir }}:/xmss-keys:ro"
 ethereum_genesis_network_seed: "pq-devnet-2"
-ethereum_genesis_chain_id: "70{{ 9999999 | random(start=1000000, seed=ethereum_genesis_network_seed) }}"
+ethereum_genesis_chain_id: "708091750"
 ethereum_genesis_fork_version_suffix: "{{ 999999 | random(start=100000, seed=ethereum_genesis_network_seed) }}"
 ethereum_genesis_generator_output_dir: "../network-configs/{{ network_iteration }}"
 ethereum_genesis_timestamp: 1795788000
