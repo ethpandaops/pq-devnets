@@ -99,6 +99,7 @@ brakebear_observation_config: |
   observation:
     enabled: true
     collect_only: false
+    sample_interval: {{ telemetry_interval_ms }}ms
     self_container: {{ brakebear_container_name }}
     host_namespace: /proc/1/ns/net
     host_interfaces: [{{ ansible_default_ipv4.interface }}]
