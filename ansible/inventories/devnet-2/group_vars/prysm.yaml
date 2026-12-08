@@ -81,4 +81,5 @@ prysm_validator_container_command_extra_args:
   - --chain-config-file=/network-config/config.yaml
   - --graffiti={{ inventory_hostname }}
   - --vrf-state-url={{ pq_vrf_state_path }}
+  - --xmss-cache-url={{ pq_xmss_cache_path }}
 prysm_validator_datadir: /data/prysm-validator
