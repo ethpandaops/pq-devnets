@@ -89,6 +89,8 @@ variable "nodes" {
     { name = "prysm-geth-observe", count = 1, cloud = "digitalocean", supernode = true },
     { name = "lighthouse-geth-control-large", count = 1, cloud = "digitalocean", size = "s-8vcpu-16gb", bandwidth_tier = "large", telemetry = { resolution = "100ms", extra_events = ["bandwidth"] } },
     { name = "lighthouse-geth-control-small", count = 1, cloud = "digitalocean", size = "s-4vcpu-8gb", bandwidth_tier = "small", telemetry = { resolution = "100ms", extra_events = ["bandwidth"] } },
+    { name = "lighthouse-geth-control-large-unshaped", count = 1, cloud = "digitalocean", size = "s-8vcpu-16gb", region = "sgp1", supernode = false, bandwidth_tier = "supernode", telemetry = { resolution = "100ms", extra_events = ["bandwidth"] } },
+    { name = "lighthouse-geth-control-small-unshaped", count = 1, cloud = "digitalocean", size = "s-4vcpu-8gb", region = "nyc3", supernode = false, bandwidth_tier = "supernode", telemetry = { resolution = "100ms", extra_events = ["bandwidth"] } },
   ]
 
   validation {
