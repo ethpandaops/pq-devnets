@@ -5,4 +5,7 @@ lighthouse_container_volumes:
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
   - "{{ lighthouse_datadir }}/pq-timing:/pq-timing"
 lighthouse_container_command_extra_args: >-
-  {{ lighthouse_container_command_extra_simple_args + lighthouse_container_command_subnet_args + ['--pq-measurement', '--pq-timing-output=/pq-timing'] + telemetry_vote_slot_args }}
+  {{ lighthouse_container_command_extra_simple_args
+     + lighthouse_container_command_subnet_args
+     + ['--pq-observer-merge-output=/pq-timing/observer-merge', '--pq-timing-output=/pq-timing']
+     + telemetry_vote_slot_args }}
