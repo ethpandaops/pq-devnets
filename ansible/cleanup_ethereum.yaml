@@ -82,17 +82,11 @@
             - /data/ethrex
             # Consensus layer data
             - /data/lighthouse
-            - /data/lighthouse-validator
             - /data/lodestar
-            - /data/lodestar-validator
             - /data/nimbus
-            - /data/nimbus-validator
             - /data/prysm
-            - /data/prysm-validator
             - /data/teku
-            - /data/teku-validator
             - /data/grandine
-            - /data/grandine-validator
             # Config files
             - /data/ethereum-network-config
             - /data/execution-auth.secret
