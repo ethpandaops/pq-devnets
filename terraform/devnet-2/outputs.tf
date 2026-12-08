@@ -13,34 +13,40 @@ resource "local_file" "ansible_inventory" {
       hosts = merge(
         {
           for key, server in digitalocean_droplet.main : "do.${key}" => {
-            ip              = "${server.ipv4_address}"
-            ipv6            = try(server.ipv6_address, "none")
-            group           = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^group_name:", tag))][0], "unknown")
-            validator_start = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^val_start:", tag))][0], 0)
-            validator_end   = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^val_end:", tag))][0], 0)
-            supernode       = try(title([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^supernode:", tag))][0]), "undefined")
-            arch            = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^arch:", tag))][0], "amd64")
-            builder_index   = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^builder_index:", tag))][0], "")
-            tags            = "${server.tags}"
-            hostname        = "${split(".", key)[0]}"
-            cloud           = "digitalocean"
-            region          = "${server.region}"
+            ip                     = "${server.ipv4_address}"
+            ipv6                   = try(server.ipv6_address, "none")
+            group                  = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^group_name:", tag))][0], "unknown")
+            validator_start        = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^val_start:", tag))][0], 0)
+            validator_end          = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^val_end:", tag))][0], 0)
+            supernode              = try(title([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^supernode:", tag))][0]), "undefined")
+            arch                   = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^arch:", tag))][0], "amd64")
+            builder_index          = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^builder_index:", tag))][0], "")
+            bandwidth_tier         = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^bandwidth_tier:", tag))][0], "")
+            telemetry_interval_ms  = try([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^telemetry_interval_ms:", tag))][0], "")
+            telemetry_extra_events = try(replace([for tag in tolist(server.tags) : split(":", tag)[1] if can(regex("^telemetry_extra_events:", tag))][0], "_", ","), "")
+            tags                   = "${server.tags}"
+            hostname               = "${split(".", key)[0]}"
+            cloud                  = "digitalocean"
+            region                 = "${server.region}"
           }
         },
         {
           for key, server in hcloud_server.main : "${key}" => {
-            ip              = coalesce(server.ipv4_address, (try(server.ipv6_address, "")))
-            ipv6            = coalesce(server.ipv6_address, "")
-            group           = server.labels.group_name
-            validator_start = server.labels.val_start
-            validator_end   = server.labels.val_end
-            supernode       = server.labels.supernode
-            arch            = server.labels.arch
-            builder_index   = try(server.labels.builder_index, "")
-            tags            = server.labels
-            hostname        = split(".", key)[0]
-            cloud           = "hetzner"
-            region          = server.datacenter
+            ip                     = coalesce(server.ipv4_address, (try(server.ipv6_address, "")))
+            ipv6                   = coalesce(server.ipv6_address, "")
+            group                  = server.labels.group_name
+            validator_start        = server.labels.val_start
+            validator_end          = server.labels.val_end
+            supernode              = server.labels.supernode
+            arch                   = server.labels.arch
+            builder_index          = try(server.labels.builder_index, "")
+            bandwidth_tier         = try(server.labels.bandwidth_tier, "")
+            telemetry_interval_ms  = try(server.labels.telemetry_interval_ms, "")
+            telemetry_extra_events = try(replace(server.labels.telemetry_extra_events, "_", ","), "")
+            tags                   = server.labels
+            hostname               = split(".", key)[0]
+            cloud                  = "hetzner"
+            region                 = server.datacenter
           }
         }
       )

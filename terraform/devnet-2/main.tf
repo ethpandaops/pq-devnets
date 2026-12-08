@@ -67,7 +67,8 @@ variable "ethereum_network" {
 }
 
 variable "base_cidr_block" {
-  default = "10.47.0.0/16"
+  # DigitalOcean reserves 10.47.0.0/16 in BLR1, one of the regions in use: https://docs.digitalocean.com/products/networking/vpc/concepts/plan-your-network/
+  default = "10.51.0.0/16"
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////
@@ -83,13 +84,18 @@ locals {
       validator_start = try(node.validator_start, 0)
       validator_end   = try(node.validator_end, 0)
       builder_start   = try(node.builder_start, null)
-      size            = try(node.size, null)
-      region          = try(node.region, null)
-      location        = try(node.location, try(node.region, null))
-      supernode       = try(node.supernode, null)
-      ipv6            = try(node.ipv6, true)
-      ipv4_enabled    = try(node.ipv4_enabled, true)
-      ipv6_enabled    = try(node.ipv6_enabled, true)
+      bandwidth_tier  = try(node.bandwidth_tier, null)
+      telemetry_extra = try(node.telemetry.extra_events, [])
+      telemetry_interval = try(node.telemetry.resolution, null) == null ? null : (
+        endswith(node.telemetry.resolution, "ms") ? tonumber(trimsuffix(node.telemetry.resolution, "ms")) : tonumber(trimsuffix(node.telemetry.resolution, "s")) * 1000
+      )
+      size         = try(node.size, null)
+      region       = try(node.region, null)
+      location     = try(node.location, try(node.region, null))
+      supernode    = try(node.supernode, null)
+      ipv6         = try(node.ipv6, true)
+      ipv4_enabled = try(node.ipv4_enabled, true)
+      ipv6_enabled = try(node.ipv6_enabled, true)
       # Calculate starting index: sum of counts from all previous entries with same name
       start_index = sum(concat([for i, n in var.nodes : n.count if i < idx && n.name == node.name], [0]))
     }

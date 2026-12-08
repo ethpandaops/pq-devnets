@@ -70,6 +70,10 @@ locals {
             # Builder index for buildoor nodes (start index + instance offset); null = no tag
             builder_index = node.builder_start != null ? node.builder_start + i : null
 
+            bandwidth_tier     = node.bandwidth_tier
+            telemetry_extra    = node.telemetry_extra
+            telemetry_interval = node.telemetry_interval
+
             # Supernode: explicit > bootnode/mev > validator_count >= 128
             supernode = (
               node.supernode != null ? node.supernode :
@@ -126,7 +130,10 @@ locals {
           ], compact([
             can(regex("bootnode", group.group_name)) ? "bootnode:${var.ethereum_network}" : null,
             can(regex("mev-relay", group.group_name)) ? "mev-relay:${var.ethereum_network}" : null,
-            vm.builder_index != null ? "builder_index:${vm.builder_index}" : null
+            vm.builder_index != null ? "builder_index:${vm.builder_index}" : null,
+            vm.bandwidth_tier != null ? "bandwidth_tier:${vm.bandwidth_tier}" : null,
+            vm.telemetry_interval != null ? "telemetry_interval_ms:${vm.telemetry_interval}" : null,
+            length(vm.telemetry_extra) > 0 ? "telemetry_extra_events:${join("_", vm.telemetry_extra)}" : null
         ]))
       }
     ]
