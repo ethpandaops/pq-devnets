@@ -44,3 +44,56 @@
       loop_control:
         label: "{{ item.item.name }}"
       tags: [ethereum_genesis, ethereum, pq_keys]
+    - name: Fetch the PQ keystore archive from the private R2 bucket
+      ansible.builtin.command:
+        cmd: >-
+          npx -y wrangler@4 r2 object get
+          {{ pq_keys_bucket }}/{{ pq_keys_prefix }}/{{ pq_keystores_archive.name }}
+          --file {{ pq_keys_local_dir }}/{{ pq_keystores_archive.name }} --remote
+        creates: "{{ pq_keys_local_dir }}/{{ pq_keystores_archive.name }}"
+      when: pq_keystores_archive is defined
+      tags: [ethereum_genesis, ethereum, pq_keys]
+    - name: Read the checksum of the PQ keystore archive
+      ansible.builtin.stat:
+        path: "{{ pq_keys_local_dir }}/{{ pq_keystores_archive.name }}"
+        checksum_algorithm: sha256
+      register: pq_keystores_archive_stat
+      when: pq_keystores_archive is defined
+      tags: [ethereum_genesis, ethereum, pq_keys]
+    - name: Check the PQ keystore archive against its checksum
+      ansible.builtin.assert:
+        that: pq_keystores_archive_stat.stat.checksum == pq_keystores_archive.sha256
+        fail_msg: "{{ pq_keystores_archive.name }} does not match its checksum, delete it and run again"
+        quiet: true
+      when: pq_keystores_archive is defined
+      tags: [ethereum_genesis, ethereum, pq_keys]
+    - name: Unpack the PQ keystore archive
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          rm -rf {{ pq_keys_local_dir }}/keystores.unpacking
+          mkdir -m 0700 {{ pq_keys_local_dir }}/keystores.unpacking
+          tar -xzf {{ pq_keys_local_dir }}/{{ pq_keystores_archive.name }} -C {{ pq_keys_local_dir }}/keystores.unpacking
+          mv {{ pq_keys_local_dir }}/keystores.unpacking {{ pq_keys_local_dir }}/keystores
+        executable: /bin/bash
+        creates: "{{ pq_keys_local_dir }}/keystores"
+      when: pq_keystores_archive is defined
+      tags: [ethereum_genesis, ethereum, pq_keys]
+    - name: Write the validator ranges of the hosts
+      ansible.builtin.copy:
+        content: "{{ ethereum_genesis_validator_keyranges | to_json }}"
+        dest: "{{ pq_keys_local_dir }}/validator-ranges.json"
+        mode: "0600"
+      when: pq_keystores_archive is defined
+      tags: [ethereum_genesis, ethereum, pq_keys]
+    - name: Lay out the PQ keystores of each host
+      ansible.builtin.command:
+        cmd: >-
+          python3 {{ playbook_dir }}/../scripts/pq-keystore-layout.py
+          {{ pq_keys_local_dir }}/keystores
+          {{ ethereum_genesis_validator_keys_output_dir }}
+          {{ pq_keys_local_dir }}/validator-ranges.json
+      register: pq_keystores_layout
+      changed_when: pq_keystores_layout.stdout | length > 0
+      when: pq_keystores_archive is defined
+      tags: [ethereum_genesis, ethereum, pq_keys]

@@ -66,7 +66,6 @@ teku_validator_container_args:
   - --validator-keys=/validator-data/keys:/validator-data/secrets
   - --validators-proposer-default-fee-recipient={{ teku_validator_fee_recipient }}
   - --validators-keystore-locking-enabled=false
-  - --Xvalidators-pq-keys-derived-from-bls-key=true
   - --Xvalidators-pq-vrf-state-url=file://{{ pq_vrf_state_path }}
   - --Xvalidators-pq-xmss-cache-url={{ pq_xmss_cache_path }}
 teku_validator_datadir: /data/teku-validator
