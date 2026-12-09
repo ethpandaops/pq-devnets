@@ -76,6 +76,12 @@ variable "hetzner_migrate_only" {
   default     = []
 }
 
+variable "hetzner_migrate_exclude" {
+  type        = list(string)
+  description = "Node ids of the mapped regions that stay on DigitalOcean; the Hetzner project's shared core limit has no room for them"
+  default     = ["prysm-geth-4", "prysm-geth-39"]
+}
+
 variable "hetzner_size_map" {
   type        = map(string)
   description = "Hetzner server type for each DigitalOcean size override of a migrated node"
@@ -141,6 +147,6 @@ locals {
 
   hetzner_migrated_locations = {
     for id, region in local.digitalocean_instance_regions : id => var.hetzner_region_map[region]
-    if contains(keys(var.hetzner_region_map), region) && !can(regex("bootnode", id)) && (length(var.hetzner_migrate_only) == 0 || contains(var.hetzner_migrate_only, id))
+    if contains(keys(var.hetzner_region_map), region) && !can(regex("bootnode", id)) && (length(var.hetzner_migrate_only) == 0 || contains(var.hetzner_migrate_only, id)) && !contains(var.hetzner_migrate_exclude, id)
   }
 }
