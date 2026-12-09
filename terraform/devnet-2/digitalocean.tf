@@ -89,7 +89,7 @@ locals {
             arch = "amd64"
           }
         }
-      }
+      } if !contains(keys(local.hetzner_migrated_locations), "${node.name}-${node.start_index + i + 1}")
     ]
   ])
 }
