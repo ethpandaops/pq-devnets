@@ -13,12 +13,12 @@ variable "digitalocean_ssh_key_name" {
 
 variable "digitalocean_supernode_size" {
   type    = string
-  default = "c-8"
+  default = "c-8-intel"
 }
 
 variable "digitalocean_fullnode_size" {
   type    = string
-  default = "c-8"
+  default = "c-8-intel"
 }
 
 variable "digitalocean_regions" {
