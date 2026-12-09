@@ -39,6 +39,10 @@ prysm_container_volumes:
   - "{{ prysm_datadir }}:/data"
   - "{{ prysm_auth_jwt_path }}:/execution-auth.jwt:ro"
   - "{{ eth_testnet_config_dir }}:/network-config:ro"
+# Room for the execution client, validator client and sidecars, so an oversized
+# beacon is OOM-killed inside its own cgroup instead of stalling the whole host.
+prysm_container_memory: "{{ (ansible_facts.memtotal_mb * 0.77) | int }}m"
+prysm_container_memory_swap: "{{ prysm_container_memory }}"
 prysm_container_entrypoint:
   - /app/cmd/beacon-chain/beacon-chain
 # Only Prysm's pq-devnet-2 build implements the vote profiles; it refuses unknown flags.
