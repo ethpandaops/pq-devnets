@@ -20,7 +20,8 @@ variable "hetzner_regions" {
   default = [
     "nbg1",
     "fsn1",
-    "hel1"
+    "hel1",
+    "sin"
   ]
 }
 
@@ -37,31 +38,11 @@ data "hcloud_server_type" "fullnode" {
   name  = var.hetzner_fullnode_size
 }
 
-data "hcloud_datacenters" "all" {
-  count = local.hetzner_has_servers ? 1 : 0
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////
 //                                        LOCALS
 ////////////////////////////////////////////////////////////////////////////////////////
 locals {
-  hetzner_has_servers = length(local.hetzner_nodes) > 0
-
-  required_hetzner_server_type_ids = local.hetzner_has_servers ? toset([
-    tostring(data.hcloud_server_type.supernode[0].id),
-    tostring(data.hcloud_server_type.fullnode[0].id),
-  ]) : toset([])
-
-  hetzner_available_locations = local.hetzner_has_servers ? distinct([
-    for dc in data.hcloud_datacenters.all[0].datacenters : dc.location.name
-    if alltrue([for tid in local.required_hetzner_server_type_ids : contains([for id in dc.available_server_type_ids : tostring(id)], tid)])
-  ]) : []
-
-  hetzner_regions_filtered = [
-    for r in var.hetzner_regions : r if contains(local.hetzner_available_locations, r)
-  ]
-
-  hetzner_regions_effective = length(local.hetzner_regions_filtered) > 0 ? local.hetzner_regions_filtered : var.hetzner_regions
+  hetzner_has_servers = length(local.hetzner_nodes) > 0 || length(local.hetzner_migrated_locations) > 0
 
   hetzner_network = {
     for region in var.hetzner_regions : region => {
@@ -71,7 +52,7 @@ locals {
   }
   hetzner_network_subnets = {
     for region in var.hetzner_regions : region => {
-      zone     = "eu-central"
+      zone     = region == "sin" ? "ap-southeast" : "eu-central"
       ip_range = cidrsubnet(var.base_cidr_block, 8, index(var.hetzner_regions, region))
     }
   }
@@ -79,7 +60,7 @@ locals {
 
 locals {
   hetzner_vm_groups = flatten([
-    for node in local.hetzner_nodes : [
+    for node in concat(local.hetzner_nodes, local.digitalocean_nodes) : [
       for i in range(0, node.count) : {
         group_name = node.name
         id         = "${node.name}-${node.start_index + i + 1}"
@@ -109,21 +90,21 @@ locals {
 
             # Size: explicit > supernode-based default
             size = (
-              node.size != null ? node.size :
+              node.size != null ? (node.cloud == "hetzner" ? node.size : var.hetzner_size_map[node.size]) :
               (node.supernode != null ? node.supernode :
                 can(regex("(bootnode|mev)", node.name)) ? true :
                 (node.count > 0 ? (node.validator_end - node.validator_start) / node.count >= 128 : false)
               ) ? var.hetzner_supernode_size : var.hetzner_fullnode_size
             )
 
-            location = node.location != null ? node.location : local.hetzner_regions_effective[
-              parseint(substr(md5("${node.name}-${node.start_index + i + 1}"), 0, 8), 16) % length(local.hetzner_regions_effective)
+            location = node.cloud != "hetzner" ? local.hetzner_migrated_locations["${node.name}-${node.start_index + i + 1}"] : node.location != null ? node.location : var.hetzner_regions[
+              parseint(substr(md5("${node.name}-${node.start_index + i + 1}"), 0, 8), 16) % length(var.hetzner_regions)
             ]
             ipv4_enabled = node.ipv4_enabled
             ipv6_enabled = node.ipv6_enabled
           }
         }
-      }
+      } if node.cloud == "hetzner" || contains(keys(local.hetzner_migrated_locations), "${node.name}-${node.start_index + i + 1}")
     ]
   ])
 }
@@ -214,7 +195,7 @@ resource "hcloud_server" "main" {
   }
 
   lifecycle {
-    ignore_changes = [location]
+    ignore_changes = [location, ssh_keys]
   }
 }
 

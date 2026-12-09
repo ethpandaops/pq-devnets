@@ -13,7 +13,7 @@ terraform {
     }
     hcloud = {
       source  = "hetznercloud/hcloud"
-      version = "~> 1.42.1"
+      version = "~> 1.71"
     }
   }
 }
@@ -61,6 +61,30 @@ variable "pq_hcloud_token" {
   description = "Hetzner Cloud API Token (optional if not using Hetzner)"
 }
 
+variable "hetzner_region_map" {
+  type        = map(string)
+  description = "DigitalOcean regions whose nodes run on Hetzner instead, and the Hetzner location that replaces each"
+  default = {
+    lon1 = "hel1"
+    ams3 = "nbg1"
+  }
+}
+
+variable "hetzner_migrate_only" {
+  type        = list(string)
+  description = "When set, only these node ids move to Hetzner; the other nodes of the mapped regions stay on DigitalOcean"
+  default     = []
+}
+
+variable "hetzner_size_map" {
+  type        = map(string)
+  description = "Hetzner server type for each DigitalOcean size override of a migrated node"
+  default = {
+    "s-8vcpu-16gb" = "cpx42"
+    "s-4vcpu-8gb"  = "cpx32"
+  }
+}
+
 variable "ethereum_network" {
   type    = string
   default = "pq-devnet-2"
@@ -104,4 +128,19 @@ locals {
   # Filter by cloud provider (only nodes with count > 0)
   digitalocean_nodes = [for n in local.nodes_normalized : n if n.cloud == "digitalocean" && n.count > 0]
   hetzner_nodes      = [for n in local.nodes_normalized : n if n.cloud == "hetzner" && n.count > 0]
+
+  digitalocean_instance_regions = merge([
+    for node in local.digitalocean_nodes : {
+      for i in range(0, node.count) : "${node.name}-${node.start_index + i + 1}" => (
+        node.region != null ? node.region : var.digitalocean_regions[
+          parseint(substr(md5("${node.name}-${node.start_index + i + 1}"), 0, 8), 16) % length(var.digitalocean_regions)
+        ]
+      )
+    }
+  ]...)
+
+  hetzner_migrated_locations = {
+    for id, region in local.digitalocean_instance_regions : id => var.hetzner_region_map[region]
+    if contains(keys(var.hetzner_region_map), region) && !can(regex("bootnode", id)) && (length(var.hetzner_migrate_only) == 0 || contains(var.hetzner_migrate_only, id))
+  }
 }

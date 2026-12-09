@@ -46,7 +46,7 @@ resource "local_file" "ansible_inventory" {
             tags                   = server.labels
             hostname               = split(".", key)[0]
             cloud                  = "hetzner"
-            region                 = server.datacenter
+            region                 = server.location
           }
         }
       )
