@@ -1,0 +1,980 @@
+# Ansible managed. Don't change this file manually. Template info: /vendor/collections/ansible_collections/ethpandaops/general/roles/generate_kubernetes_config/templates/assertoor.yaml.j2
+
+assertoor:
+  fullnameOverride: assertoor
+
+  image:
+    repository: ethpandaops/assertoor
+    tag: master-latest
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: 500m
+      memory: 500Mi
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+
+  ingress:
+    enabled: true
+    className: traefik-devnets
+    annotations:
+      ethpandaops.io/exposure: "public"
+      traefik.ingress.kubernetes.io/router.middlewares: traefik-devnets-pandamenu@kubernetescrd
+    hosts:
+      - host: assertoor.pq-devnet-3.ethpandaops.io
+        paths:
+          - path: /
+            pathType: Prefix
+
+  persistence:
+    enabled: true
+
+  authProviderUrl: "https://auth.pq-devnet-3.ethpandaops.io"
+
+  endpoints:
+    - name:  bootnode-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-bootnode-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-bootnode-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  ethlambda-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-ethlambda-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  grandine-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-grandine-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-12
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-12.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-12.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-13
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-13.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-13.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-14
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-14.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-14.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-15
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-15.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-15.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-16
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-16.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-16.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-17
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-17.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-17.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-18
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-18.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-18.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-19
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-19.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-19.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-20
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-20.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-20.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-21
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-21.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-21.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-22
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-22.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-22.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-23
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-23.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-23.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-24
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-24.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-24.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-25
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-25.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-25.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-26
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-26.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-26.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-27
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-27.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-27.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-28
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-28.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-28.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-29
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-29.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-29.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-30
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-30.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-30.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-31
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-31.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-31.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-32
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-32.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-32.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-33
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-33.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-33.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-34
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-34.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-34.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-35
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-35.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-35.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-36
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-36.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-36.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-37
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-37.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-37.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-38
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-38.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-38.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-39
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-39.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-39.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-40
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-40.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-40.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-41
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-41.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-41.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-42
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-42.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-42.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-43
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-43.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-43.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-44
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-44.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-44.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-45
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-45.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-45.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-46
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-46.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-46.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-47
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-47.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-47.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-48
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-48.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-48.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-49
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-49.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-49.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-50
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-50.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-50.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-51
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-51.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-51.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-52
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-52.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-52.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-53
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-53.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-53.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-54
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-54.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-54.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-55
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-55.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-55.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-56
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-56.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-56.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-57
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-57.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-57.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-58
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-58.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-58.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-59
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-59.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-59.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-60
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-60.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-60.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-61
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-61.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-61.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-62
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-62.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-62.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-63
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-63.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-63.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-64
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-64.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-64.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-65
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-65.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-65.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-66
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-66.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-66.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-control-large-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-large-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-control-large-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-control-large-unshaped-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-large-unshaped-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-control-large-unshaped-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-control-small-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-small-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-control-small-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-control-small-unshaped-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-small-unshaped-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-control-small-unshaped-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lighthouse-geth-observe-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-observe-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lighthouse-geth-observe-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  lodestar-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-lodestar-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-12
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-12.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-12.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-13
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-13.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-13.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-14
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-14.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-14.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-15
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-15.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-15.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-16
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-16.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-16.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-17
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-17.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-17.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-18
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-18.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-18.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-19
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-19.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-19.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-20
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-20.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-20.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-21
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-21.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-21.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  nimbus-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-nimbus-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-12
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-12.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-12.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-13
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-13.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-13.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-14
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-14.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-14.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-15
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-15.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-15.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-16
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-16.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-16.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-17
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-17.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-17.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-18
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-18.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-18.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-19
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-19.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-19.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-20
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-20.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-20.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-21
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-21.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-21.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-22
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-22.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-22.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-23
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-23.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-23.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-24
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-24.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-24.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-25
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-25.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-25.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-26
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-26.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-26.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-27
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-27.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-27.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-28
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-28.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-28.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-29
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-29.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-29.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-30
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-30.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-30.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-31
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-31.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-31.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-32
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-32.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-32.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-33
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-33.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-33.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-34
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-34.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-34.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-35
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-35.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-35.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-36
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-36.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-36.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-37
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-37.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-37.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-38
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-38.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-38.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-39
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-39.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-39.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-40
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-40.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-40.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  prysm-geth-observe-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-observe-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-prysm-geth-observe-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  silver-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-silver-geth-9.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-1
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-1.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-1.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-10
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-10.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-10.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-11
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-11.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-11.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-12
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-12.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-12.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-13
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-13.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-13.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-2
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-2.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-2.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-3
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-3.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-3.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-4
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-4.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-4.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-5
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-5.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-5.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-6
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-6.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-6.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-7
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-7.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-7.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-8
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-8.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-8.srv.pq-devnet-3.ethpandaops.io
+    - name:  teku-geth-9
+      executionUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-9.srv.pq-devnet-3.ethpandaops.io
+      consensusUrl: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@bn-teku-geth-9.srv.pq-devnet-3.ethpandaops.io
+
+  validatorNamesInventory: https://config.pq-devnet-3.ethpandaops.io/api/v1/nodes/validator-ranges
+  globalVariables:
+    walletPrivkey: "<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.assertoor_private_key}>"
+    clientPairNames:
+      - bootnode-1
+      - ethlambda-geth-1
+      - ethlambda-geth-10
+      - ethlambda-geth-11
+      - ethlambda-geth-2
+      - ethlambda-geth-3
+      - ethlambda-geth-4
+      - ethlambda-geth-5
+      - ethlambda-geth-6
+      - ethlambda-geth-7
+      - ethlambda-geth-8
+      - ethlambda-geth-9
+      - grandine-geth-1
+      - grandine-geth-2
+      - grandine-geth-3
+      - grandine-geth-4
+      - grandine-geth-5
+      - grandine-geth-6
+      - grandine-geth-7
+      - grandine-geth-8
+      - grandine-geth-9
+      - lighthouse-geth-1
+      - lighthouse-geth-10
+      - lighthouse-geth-11
+      - lighthouse-geth-12
+      - lighthouse-geth-13
+      - lighthouse-geth-14
+      - lighthouse-geth-15
+      - lighthouse-geth-16
+      - lighthouse-geth-17
+      - lighthouse-geth-18
+      - lighthouse-geth-19
+      - lighthouse-geth-2
+      - lighthouse-geth-20
+      - lighthouse-geth-21
+      - lighthouse-geth-22
+      - lighthouse-geth-23
+      - lighthouse-geth-24
+      - lighthouse-geth-25
+      - lighthouse-geth-26
+      - lighthouse-geth-27
+      - lighthouse-geth-28
+      - lighthouse-geth-29
+      - lighthouse-geth-3
+      - lighthouse-geth-30
+      - lighthouse-geth-31
+      - lighthouse-geth-32
+      - lighthouse-geth-33
+      - lighthouse-geth-34
+      - lighthouse-geth-35
+      - lighthouse-geth-36
+      - lighthouse-geth-37
+      - lighthouse-geth-38
+      - lighthouse-geth-39
+      - lighthouse-geth-4
+      - lighthouse-geth-40
+      - lighthouse-geth-41
+      - lighthouse-geth-42
+      - lighthouse-geth-43
+      - lighthouse-geth-44
+      - lighthouse-geth-45
+      - lighthouse-geth-46
+      - lighthouse-geth-47
+      - lighthouse-geth-48
+      - lighthouse-geth-49
+      - lighthouse-geth-5
+      - lighthouse-geth-50
+      - lighthouse-geth-51
+      - lighthouse-geth-52
+      - lighthouse-geth-53
+      - lighthouse-geth-54
+      - lighthouse-geth-55
+      - lighthouse-geth-56
+      - lighthouse-geth-57
+      - lighthouse-geth-58
+      - lighthouse-geth-59
+      - lighthouse-geth-6
+      - lighthouse-geth-60
+      - lighthouse-geth-61
+      - lighthouse-geth-62
+      - lighthouse-geth-63
+      - lighthouse-geth-64
+      - lighthouse-geth-65
+      - lighthouse-geth-66
+      - lighthouse-geth-7
+      - lighthouse-geth-8
+      - lighthouse-geth-9
+      - lighthouse-geth-control-large-1
+      - lighthouse-geth-control-large-unshaped-1
+      - lighthouse-geth-control-small-1
+      - lighthouse-geth-control-small-unshaped-1
+      - lighthouse-geth-observe-1
+      - lodestar-geth-1
+      - lodestar-geth-10
+      - lodestar-geth-11
+      - lodestar-geth-2
+      - lodestar-geth-3
+      - lodestar-geth-4
+      - lodestar-geth-5
+      - lodestar-geth-6
+      - lodestar-geth-7
+      - lodestar-geth-8
+      - lodestar-geth-9
+      - nimbus-geth-1
+      - nimbus-geth-10
+      - nimbus-geth-11
+      - nimbus-geth-12
+      - nimbus-geth-13
+      - nimbus-geth-14
+      - nimbus-geth-15
+      - nimbus-geth-16
+      - nimbus-geth-17
+      - nimbus-geth-18
+      - nimbus-geth-19
+      - nimbus-geth-2
+      - nimbus-geth-20
+      - nimbus-geth-21
+      - nimbus-geth-3
+      - nimbus-geth-4
+      - nimbus-geth-5
+      - nimbus-geth-6
+      - nimbus-geth-7
+      - nimbus-geth-8
+      - nimbus-geth-9
+      - prysm-geth-1
+      - prysm-geth-10
+      - prysm-geth-11
+      - prysm-geth-12
+      - prysm-geth-13
+      - prysm-geth-14
+      - prysm-geth-15
+      - prysm-geth-16
+      - prysm-geth-17
+      - prysm-geth-18
+      - prysm-geth-19
+      - prysm-geth-2
+      - prysm-geth-20
+      - prysm-geth-21
+      - prysm-geth-22
+      - prysm-geth-23
+      - prysm-geth-24
+      - prysm-geth-25
+      - prysm-geth-26
+      - prysm-geth-27
+      - prysm-geth-28
+      - prysm-geth-29
+      - prysm-geth-3
+      - prysm-geth-30
+      - prysm-geth-31
+      - prysm-geth-32
+      - prysm-geth-33
+      - prysm-geth-34
+      - prysm-geth-35
+      - prysm-geth-36
+      - prysm-geth-37
+      - prysm-geth-38
+      - prysm-geth-39
+      - prysm-geth-4
+      - prysm-geth-40
+      - prysm-geth-5
+      - prysm-geth-6
+      - prysm-geth-7
+      - prysm-geth-8
+      - prysm-geth-9
+      - prysm-geth-observe-1
+      - silver-geth-1
+      - silver-geth-10
+      - silver-geth-11
+      - silver-geth-2
+      - silver-geth-3
+      - silver-geth-4
+      - silver-geth-5
+      - silver-geth-6
+      - silver-geth-7
+      - silver-geth-8
+      - silver-geth-9
+      - teku-geth-1
+      - teku-geth-10
+      - teku-geth-11
+      - teku-geth-12
+      - teku-geth-13
+      - teku-geth-2
+      - teku-geth-3
+      - teku-geth-4
+      - teku-geth-5
+      - teku-geth-6
+      - teku-geth-7
+      - teku-geth-8
+      - teku-geth-9
+    validatorPairNames:
+      - ethlambda-geth-1
+      - ethlambda-geth-10
+      - ethlambda-geth-11
+      - ethlambda-geth-2
+      - ethlambda-geth-3
+      - ethlambda-geth-4
+      - ethlambda-geth-5
+      - ethlambda-geth-6
+      - ethlambda-geth-7
+      - ethlambda-geth-8
+      - ethlambda-geth-9
+      - grandine-geth-1
+      - grandine-geth-2
+      - grandine-geth-3
+      - grandine-geth-4
+      - grandine-geth-5
+      - grandine-geth-6
+      - grandine-geth-7
+      - grandine-geth-8
+      - grandine-geth-9
+      - lighthouse-geth-10
+      - lighthouse-geth-11
+      - lighthouse-geth-12
+      - lighthouse-geth-13
+      - lighthouse-geth-14
+      - lighthouse-geth-15
+      - lighthouse-geth-16
+      - lighthouse-geth-17
+      - lighthouse-geth-18
+      - lighthouse-geth-19
+      - lighthouse-geth-2
+      - lighthouse-geth-20
+      - lighthouse-geth-21
+      - lighthouse-geth-22
+      - lighthouse-geth-23
+      - lighthouse-geth-24
+      - lighthouse-geth-25
+      - lighthouse-geth-26
+      - lighthouse-geth-27
+      - lighthouse-geth-28
+      - lighthouse-geth-29
+      - lighthouse-geth-3
+      - lighthouse-geth-30
+      - lighthouse-geth-31
+      - lighthouse-geth-32
+      - lighthouse-geth-33
+      - lighthouse-geth-34
+      - lighthouse-geth-35
+      - lighthouse-geth-36
+      - lighthouse-geth-37
+      - lighthouse-geth-38
+      - lighthouse-geth-39
+      - lighthouse-geth-4
+      - lighthouse-geth-40
+      - lighthouse-geth-41
+      - lighthouse-geth-42
+      - lighthouse-geth-43
+      - lighthouse-geth-44
+      - lighthouse-geth-45
+      - lighthouse-geth-46
+      - lighthouse-geth-47
+      - lighthouse-geth-48
+      - lighthouse-geth-49
+      - lighthouse-geth-5
+      - lighthouse-geth-50
+      - lighthouse-geth-51
+      - lighthouse-geth-52
+      - lighthouse-geth-53
+      - lighthouse-geth-54
+      - lighthouse-geth-55
+      - lighthouse-geth-56
+      - lighthouse-geth-57
+      - lighthouse-geth-58
+      - lighthouse-geth-59
+      - lighthouse-geth-6
+      - lighthouse-geth-60
+      - lighthouse-geth-61
+      - lighthouse-geth-62
+      - lighthouse-geth-63
+      - lighthouse-geth-64
+      - lighthouse-geth-65
+      - lighthouse-geth-66
+      - lighthouse-geth-7
+      - lighthouse-geth-8
+      - lighthouse-geth-9
+      - lodestar-geth-1
+      - lodestar-geth-10
+      - lodestar-geth-11
+      - lodestar-geth-2
+      - lodestar-geth-3
+      - lodestar-geth-4
+      - lodestar-geth-5
+      - lodestar-geth-6
+      - lodestar-geth-7
+      - lodestar-geth-8
+      - lodestar-geth-9
+      - nimbus-geth-1
+      - nimbus-geth-10
+      - nimbus-geth-11
+      - nimbus-geth-12
+      - nimbus-geth-13
+      - nimbus-geth-14
+      - nimbus-geth-15
+      - nimbus-geth-16
+      - nimbus-geth-17
+      - nimbus-geth-18
+      - nimbus-geth-19
+      - nimbus-geth-2
+      - nimbus-geth-20
+      - nimbus-geth-21
+      - nimbus-geth-3
+      - nimbus-geth-4
+      - nimbus-geth-5
+      - nimbus-geth-6
+      - nimbus-geth-7
+      - nimbus-geth-8
+      - nimbus-geth-9
+      - prysm-geth-1
+      - prysm-geth-10
+      - prysm-geth-11
+      - prysm-geth-12
+      - prysm-geth-13
+      - prysm-geth-14
+      - prysm-geth-15
+      - prysm-geth-16
+      - prysm-geth-17
+      - prysm-geth-18
+      - prysm-geth-19
+      - prysm-geth-2
+      - prysm-geth-20
+      - prysm-geth-21
+      - prysm-geth-22
+      - prysm-geth-23
+      - prysm-geth-24
+      - prysm-geth-25
+      - prysm-geth-26
+      - prysm-geth-27
+      - prysm-geth-28
+      - prysm-geth-29
+      - prysm-geth-3
+      - prysm-geth-30
+      - prysm-geth-31
+      - prysm-geth-32
+      - prysm-geth-33
+      - prysm-geth-34
+      - prysm-geth-35
+      - prysm-geth-36
+      - prysm-geth-37
+      - prysm-geth-38
+      - prysm-geth-39
+      - prysm-geth-4
+      - prysm-geth-40
+      - prysm-geth-5
+      - prysm-geth-6
+      - prysm-geth-7
+      - prysm-geth-8
+      - prysm-geth-9
+      - silver-geth-1
+      - silver-geth-10
+      - silver-geth-11
+      - silver-geth-2
+      - silver-geth-3
+      - silver-geth-4
+      - silver-geth-5
+      - silver-geth-6
+      - silver-geth-7
+      - silver-geth-8
+      - silver-geth-9
+      - teku-geth-1
+      - teku-geth-10
+      - teku-geth-11
+      - teku-geth-12
+      - teku-geth-13
+      - teku-geth-2
+      - teku-geth-3
+      - teku-geth-4
+      - teku-geth-5
+      - teku-geth-6
+      - teku-geth-7
+      - teku-geth-8
+      - teku-geth-9
+
+  assertoorTests: []
