@@ -86,8 +86,8 @@ variable "hetzner_size_map" {
   type        = map(string)
   description = "Hetzner server type for each DigitalOcean size override of a migrated node"
   default = {
-    "s-8vcpu-16gb" = "cpx42"
-    "s-4vcpu-8gb"  = "cpx32"
+    "c-8-intel" = "cpx42"
+    "c-4-intel" = "cpx32"
   }
 }
 
