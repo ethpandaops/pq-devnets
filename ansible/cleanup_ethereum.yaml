@@ -65,6 +65,7 @@
             - "mev-relay-website"
             - "mev-relay-redis"
             - "mev-relay-database"
+            - "bootnodoor"
 
         - name: Remove data dirs
           file:
@@ -87,10 +88,23 @@
             - /data/prysm
             - /data/teku
             - /data/grandine
+            - /data/ethlambda
+            - /data/silver
+            - /data/silver-config
+            - /data/silver-runtime
+            - /data/lighthouse-validator
+            - /data/lodestar-validator
+            - /data/nimbus-validator
+            - /data/prysm-validator
+            - /data/teku-validator
+            - /data/grandine-validator
+            - /data/ethlambda-validator
+            - /data/silver-validator
             # Config files
             - /data/ethereum-network-config
             - /data/execution-auth.secret
             - /data/cl-bootnode
             - /data/xatu-sentry
+            - /data/bootnodoor
             # MEV
             - /data/mev_relay

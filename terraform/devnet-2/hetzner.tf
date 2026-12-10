@@ -195,7 +195,8 @@ resource "hcloud_server" "main" {
   }
 
   lifecycle {
-    ignore_changes = [location, ssh_keys]
+    ignore_changes  = [location, ssh_keys]
+    prevent_destroy = true
   }
 }
 

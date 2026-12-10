@@ -176,6 +176,10 @@ resource "digitalocean_droplet" "main" {
   ipv6        = each.value.ipv6
   vpc_uuid    = each.value.vpc_uuid
   tags        = each.value.tags
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "digitalocean_project_resources" "droplets" {
