@@ -105,7 +105,7 @@ Branch heads on 10.12. Images are `ethpandaops/<client>:pq-devnet-2-wap`.
 | Prysm | `624aa1e` |
 | Nimbus | `af3dc7a` |
 | Teku | `2c14c42` |
-| Lodestar | `6005b46` |
+| Lodestar | `dd0a61a` |
 | Grandine | `335001e` |
 | ethlambda | `e6c14f7` |
 | Silver | `2fe8dbf` |
