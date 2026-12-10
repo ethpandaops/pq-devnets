@@ -14,6 +14,11 @@ def main():
         src.seek(start * record_size)
         records = src.read((end - start) * record_size)
     os.makedirs(os.path.dirname(destination), exist_ok=True)
+    if os.path.exists(destination) and os.path.getsize(destination) == end * record_size:
+        with open(destination, "rb") as dst:
+            dst.seek(start * record_size)
+            if dst.read() == records:
+                return
     temporary = destination + ".tmp"
     with open(temporary, "wb") as dst:
         dst.seek(start * record_size)

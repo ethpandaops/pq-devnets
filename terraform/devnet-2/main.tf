@@ -93,7 +93,7 @@ variable "hetzner_size_map" {
 
 variable "ethereum_network" {
   type    = string
-  default = "pq-devnet-3"
+  default = "pq-devnet-4"
 }
 
 variable "base_cidr_block" {

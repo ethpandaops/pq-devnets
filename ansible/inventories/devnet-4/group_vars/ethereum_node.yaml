@@ -1,0 +1,180 @@
+# Empty ENRs are dropped: a single '' entry makes clients refuse to start
+# (teku: "bootnode () does not start with enr:-", ethrex: invalid --bootnodes).
+ethereum_cl_bootnodes: >-
+  {{ [hostvars[primary_bootnode]['bootnodoor_fact_enr'],
+      hostvars[primary_bootnode]['ethereum_node_fact_discovery_cl_enr']]
+     | reject('equalto', '') | list }}
+
+ethereum_el_bootnodes: >-
+  {{ [hostvars[primary_bootnode]['bootnodoor_fact_el_enr'],
+      hostvars[primary_bootnode]['ethereum_node_fact_discovery_el_enr']]
+     | reject('equalto', '') | list }}
+
+ethereum_node_xatu_sentry_enabled: true
+
+# role: ethpandaops.general.xatu_sentry
+# There is no `xatu` inventory group, so group_vars/xatu.yaml is not applied.
+# The sentry falls back to its default topics, attestations included, when
+# beaconSubscriptions is absent, so an empty list is rendered explicitly.
+xatu_sentry_beacon_subscriptions: []
+# Brakebear runs in the host network and exports OTLP metrics to this sentry over loopback.
+xatu_sentry_container_ports:
+  - "127.0.0.1:14317:4317"
+xatu_sentry_otlp_metric_name_prefixes:
+  - eth.cl.gossip.
+  - eth.cl.p2p.
+  - eth.cl.waggle.
+  - brakebear.
+xatu_sentry_otlp_metric_event_names:
+  - OTEL_METRICS_SUM
+  - OTEL_METRICS_GAUGE
+  - OTEL_METRICS_HISTOGRAM
+xatu_sentry_config: |
+  logging: "info"
+  metricsAddr: ":9090"
+  name: "{{ xatu_sentry_config_name }}"
+  ethereum:
+    beaconNodeAddress: {{ xatu_sentry_config_beacon_uri }}
+    overrideNetworkName: {{ xatu_sentry_config_network_name_override }}
+    beaconSubscriptions: {{ xatu_sentry_beacon_subscriptions | to_json }}
+  beaconCommittees:
+    enabled: false
+  proposerDuty:
+    enabled: false
+  otlp:
+    enabled: true
+    omitEventIds: true
+    metricNamePrefixes:
+  {% for prefix in xatu_sentry_otlp_metric_name_prefixes %}
+      - {{ prefix }}
+  {% endfor %}
+  outputs:
+    - name: grpc
+      type: xatu
+      filter:
+        excludeEventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+    - name: grpc_metrics
+      type: xatu
+      filter:
+        eventNames:
+  {% for name in xatu_sentry_otlp_metric_event_names %}
+          - {{ name }}
+  {% endfor %}
+      config:
+        address: {{ xatu_sentry_config_server_address }}
+        tls: {{ xatu_sentry_config_server_tls_enabled }}
+        workers: 8
+        headers:
+          authorization: "Basic {{ (xatu_sentry_config_server_auth_user + ':' + xatu_sentry_config_server_auth_password) | b64encode }}"
+
+telemetry_interval_ms: "1000"
+telemetry_extra_events: ""
+telemetry_extra_events_list: "{{ telemetry_extra_events.split(',') | select | list }}"
+telemetry_vote_events_enabled: false
+telemetry_events: >-
+  {{ (['pq', 'cl'] + (['cl-ptc', 'cl-attestation'] if telemetry_vote_events_enabled | bool else []) + telemetry_extra_events_list) | join(',') }}
+telemetry_vote_slot_args: >-
+  {{ ['--telemetry-ptc-slots=6,10,18,26', '--telemetry-attestation-slots=4,8,16,24'] if telemetry_vote_events_enabled | bool else [] }}
+
+# role: ethpandaops.general.brakebear
+brakebear_tier: "{{ bandwidth_tiers[bandwidth_tier] | default(bandwidth_tiers.supernode) }}"
+brakebear_download_speed: "{{ brakebear_tier.rate_download | regex_replace('mbit$', 'Mbps') }}"
+brakebear_upload_speed: "{{ brakebear_tier.rate_upload | regex_replace('mbit$', 'Mbps') }}"
+brakebear_config: "{{ brakebear_shaping_config }}{{ brakebear_observation_config }}"
+brakebear_container_env:
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://127.0.0.1:14317
+  OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
+  OTEL_METRIC_EXPORT_INTERVAL: "{{ telemetry_interval_ms | string }}"
+  OTEL_RESOURCE_ATTRIBUTES: >-
+    eth.node.id={{ inventory_hostname }},host.name={{ inventory_hostname }},cloud.provider={{ cloud }},cloud.region={{ cloud_region }}
+brakebear_observation_config: |
+  observation:
+    enabled: true
+    collect_only: false
+    sample_interval: {{ telemetry_interval_ms }}ms
+    self_container: {{ brakebear_container_name }}
+    host_namespace: /proc/1/ns/net
+    host_interfaces: [{{ ansible_default_ipv4.interface }}]
+    services:
+      - id: beacon
+        container_name: {{ vars[ethereum_node_cl + '_container_name'] }}
+      - id: execution
+        container_name: {{ vars[ethereum_node_el + '_container_name'] }}
+brakebear_container_image: ghcr.io/ethpandaops/brakebear:0.3.0
+brakebear_container_stop_timeout: "60"
+brakebear_shaping_config: |
+  log_level: "info"
+  uplink:
+    enabled: true
+    network: "{{ docker_network_name }}"
+    download_rate: {{ brakebear_download_speed }}
+    upload_rate: {{ brakebear_upload_speed }}
+    latency: "{{ brakebear_tier.latency | default('') }}"
+    jitter: "{{ brakebear_tier.jitter | default('') }}"
+    clients:
+      - name: "{{ vars[ethereum_node_cl + '_container_name'] }}"
+      - name: "{{ vars[ethereum_node_el + '_container_name'] }}"
+
+
+# role: ethpandaops.general.prometheus
+prometheus_remote_push_url: https://victoriametrics-public.analytics.production.platform.ethpandaops.io/insert/1/prometheus
+prometheus_remote_write_username: "{{ ethereum_network_name }}"
+prometheus_remote_write_password: "{{ secret_prometheus_remote_write.password }}"
+prometheus_config: |
+  global:
+    scrape_interval: 30s
+    evaluation_interval: 30s
+    scrape_timeout: 10s
+    external_labels:
+      instance: "{{ inventory_hostname }}"
+      ip_address: "{{ ansible_host }}"
+      network: "{{ ethereum_network_name }}"
+      testnet: "{{ ethereum_network_name }}"
+      execution_client: "{{ ethereum_node_el }}"
+      consensus_client: "{{ ethereum_node_cl }}"
+      supernode: "{{ ethereum_node_cl_supernode_enabled | bool | default(false) }}"
+  remote_write:
+    - queue_config:
+        batch_send_deadline: 5s
+        max_backoff: 500ms
+        max_samples_per_send: 500
+        min_backoff: 50ms
+        max_shards: 100
+      url: {{ prometheus_remote_push_url }}
+      remote_timeout: 10s
+      basic_auth:
+        username: {{ prometheus_remote_write_username }}
+        password: {{ prometheus_remote_write_password }}
+  scrape_configs:
+    - job_name: "prometheus"
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["localhost:9090"]
+          labels:
+            instance: "{{ inventory_hostname }}"
+    - job_name: "node"
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["172.17.0.1:9100"]
+          labels:
+            instance: "{{ inventory_hostname }}"
+    - job_name: "exporter"
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["ethereum-metrics-exporter:9090"]
+          labels:
+            instance: "{{ inventory_hostname }}"
+    - job_name: "consensus_node"
+      metrics_path: "/metrics"
+      static_configs:
+        - targets: ["{{ vars[ethereum_node_cl + '_container_name'] }}:{{ ethereum_node_cl_ports_metrics }}"]
+          labels:
+            instance: "{{ inventory_hostname }}"

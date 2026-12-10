@@ -29,7 +29,7 @@
         dest: "{{ pq_keys_host_dir }}/"
         archive: false
         recursive: true
-        checksum: true
+        times: true
         perms: true
         delete: true
         rsync_opts:
