@@ -1,0 +1,87 @@
+# role: ethpandaops.general.bootstrap
+lighthouse_extra_github_users: []  # handles not yet in the coredevs registry
+bootstrap_default_user_authorized_keys_github_team_cl: >-
+  {{ (query('ethpandaops.general.url_cached', coredevs_api_url ~ '/api/v1/users/lighthouse?format=txt', errors='ignore') | default([], true) | select | list)
+     + lighthouse_extra_github_users }}
+
+# role: validator_keys
+validator_keys_sync_files:
+  - src: "{{ inventory_dir }}/files/validator_keys/{{ inventory_hostname }}/keys/"
+    dest: "{{ lighthouse_validator_datadir }}/keys/"
+  - src: "{{ inventory_dir }}/files/validator_keys/{{ inventory_hostname }}/secrets/"
+    dest: "{{ lighthouse_validator_datadir }}/secrets/"
+
+validator_bls_sync_files:
+  - src: "{{ inventory_dir }}/files/validator_keys/{{ inventory_hostname }}/change_operations.json"
+    dest: "{{ lighthouse_validator_datadir }}/change_operations.json"
+    owner: lighthouse
+    group: lighthouse
+
+# role: ethpandaops.general.ethereum_node
+ethereum_node_cl: lighthouse
+
+# role: ethpandaops.general.lighthouse
+lighthouse_container_name: beacon
+lighthouse_validator_container_name: validator
+lighthouse_container_image: "{{ default_ethereum_client_images.lighthouse }}"
+# Set only per host after verifying that every applicable API publication comes
+# from the named producer association. The shared external API is not proof of
+# origin; leave empty on observers and shared/relay APIs. See docs/lighthouse-cl.md.
+lighthouse_cl_producer_ref: ""
+lighthouse_cl_resource_attributes: >-
+  {{ 'eth.node.id=' ~ inventory_hostname
+     ~ (',eth.cl.producer.ref=' ~ lighthouse_cl_producer_ref
+        if lighthouse_cl_producer_ref | length > 0 and ethereum_node_cl_validator_enabled | bool else '') }}
+lighthouse_container_env: >-
+  {{ lighthouse_container_env_base
+     | combine(lighthouse_container_env_bandwidth if 'bandwidth' in telemetry_extra_events_list else {}) }}
+lighthouse_container_env_bandwidth:
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: grpc
+  OTEL_METRIC_EXPORT_INTERVAL: "{{ telemetry_interval_ms | string }}"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_OBJECTS: "1"
+  LIGHTHOUSE_TELEMETRY_BANDWIDTH_PARTITION: "1"
+lighthouse_container_env_base:
+  VIRTUAL_HOST: "{{ ethereum_node_beacon_hostname }}"
+  VIRTUAL_PORT: "{{ ethereum_node_cl_ports_http_beacon | string }}"
+  LETSENCRYPT_HOST: "{{ ethereum_node_beacon_hostname }}"
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "{{ lighthouse_cl_resource_attributes }}"
+lighthouse_container_volumes:
+  - "{{ lighthouse_datadir }}:/data"
+  - "{{ lighthouse_auth_jwt_path }}:/execution-auth.jwt:ro"
+  - "{{ eth_testnet_config_dir }}:/network-config:ro"
+lighthouse_container_entrypoint:
+  - lighthouse
+  - beacon_node
+lighthouse_container_command: >-
+  {{
+    lighthouse_container_command_default[2:] +
+    (lighthouse_container_command_v6 if lighthouse_ipv6_enabled and ansible_default_ipv6.address is defined else []) +
+    (lighthouse_container_supernode_command if lighthouse_supernode_enabled else [])
+  }}
+telemetry_vote_events_enabled: true
+lighthouse_container_command_extra_args: >-
+  {{ lighthouse_container_command_extra_simple_args + lighthouse_container_command_subnet_args + telemetry_vote_slot_args }}
+lighthouse_container_command_subnet_args: "{{ ['--subscribe-all-subnets'] if ethereum_node_cl_supernode_enabled | bool else [] }}"
+lighthouse_container_command_extra_simple_args:
+  - --testnet-dir=/network-config
+  - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
+  - --telemetry-events={{ telemetry_events }}
+lighthouse_validator_container_volumes:
+  - "{{ lighthouse_validator_datadir }}:/validator-data"
+  - "{{ eth_testnet_config_dir }}:/network-config:ro"
+  - "{{ pq_keys_host_dir }}:{{ pq_keys_container_dir }}:ro"
+lighthouse_validator_container_env:
+  OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://xatu-sentry:4317
+  OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: grpc
+  OTEL_RESOURCE_ATTRIBUTES: "eth.node.id={{ inventory_hostname }}"
+lighthouse_validator_container_command_extra_args:
+  - --testnet-dir=/network-config
+  - --telemetry-events=pq
+  - --graffiti={{ inventory_hostname }}
+  - --vrf-state-url={{ pq_vrf_state_path }}
+  - --xmss-cache-url={{ pq_xmss_cache_path }}
+lighthouse_validator_datadir: /data/lighthouse-validator
+lighthouse_container_pull: true
