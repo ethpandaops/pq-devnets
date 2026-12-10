@@ -65,6 +65,7 @@
             - "mev-relay-website"
             - "mev-relay-redis"
             - "mev-relay-database"
+            - "bootnodoor"
 
         - name: Remove data dirs
           file:
@@ -87,10 +88,30 @@
             - /data/prysm
             - /data/teku
             - /data/grandine
+            - /data/ethlambda
+            - /data/silver
+            - /data/silver-config
+            - /data/silver-runtime
             # Config files
             - /data/ethereum-network-config
             - /data/execution-auth.secret
             - /data/cl-bootnode
             - /data/xatu-sentry
+            - /data/bootnodoor
             # MEV
             - /data/mev_relay
+
+        - name: Remove signing state next to the validator keystores
+          ansible.builtin.shell:
+            cmd: |
+              set -eu
+              for d in /data/*-validator; do
+                [ -d "$d" ] || continue
+                find "$d" -mindepth 1 -maxdepth 1 ! -name keys ! -name secrets ! -name xmss-keys ! -name xmss-secrets ! -name .validator_keyrange -exec rm -rf {} +
+                if [ -d "$d/keys" ]; then
+                  find "$d/keys" -mindepth 1 -maxdepth 1 ! -name '0x*' -exec rm -rf {} +
+                  find "$d/keys" -mindepth 1 -name '*.lock' -prune -exec rm -rf {} +
+                fi
+              done
+            executable: /bin/sh
+          changed_when: true
