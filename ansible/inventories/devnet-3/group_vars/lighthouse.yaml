@@ -68,6 +68,7 @@ lighthouse_container_command_subnet_args: "{{ ['--subscribe-all-subnets'] if eth
 lighthouse_container_command_extra_simple_args:
   - --testnet-dir=/network-config
   - --boot-nodes={{ ethereum_cl_bootnodes | join(',') }}
+  - --allow-insecure-genesis-sync
   - --telemetry-events={{ telemetry_events }}
 lighthouse_validator_container_volumes:
   - "{{ lighthouse_validator_datadir }}:/validator-data"
