@@ -26,7 +26,7 @@ spamoor:
             pathType: Prefix
 
   customArgs:
-    - --fulu-activation=1796896800
+    - --fulu-activation=1797066000
 
   persistence:
     enabled: true
