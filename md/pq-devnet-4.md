@@ -97,18 +97,18 @@ Default ethereum-package mnemonic, chain ID `3151908`, validator role.
 
 ## Client images
 
-Branch heads on 10.12. Images are `ethpandaops/<client>:pq-devnet-2-wap`.
+Branch heads on 12.12. Images are `ethpandaops/<client>:pq-devnet-2-wap`.
 
 | Client | `pq-devnet-2-wap` |
 |--------|--------|
-| Lighthouse | `2a412b9` |
+| Lighthouse | `7d2de42` |
 | Prysm | `624aa1e` |
-| Nimbus | `af3dc7a` |
-| Teku | `2c14c42` |
-| Lodestar | `db7d92d` |
-| Grandine | `936d7e0` |
-| ethlambda | `e6c14f7` |
-| Silver | `4adb091` |
+| Nimbus | `d55d39a` |
+| Teku | `28d7939` |
+| Lodestar | `57d9bbb` |
+| Grandine | `04acfb9` |
+| ethlambda | `473c4aa` |
+| Silver | `baaa012` |
 
 ## PRs
 

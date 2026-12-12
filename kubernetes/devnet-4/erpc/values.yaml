@@ -1,0 +1,330 @@
+# Ansible managed. Don't change this file manually. Template info: /vendor/collections/ansible_collections/ethpandaops/general/roles/generate_kubernetes_config/templates/erpc.yaml.j2
+
+erpc:
+  fullnameOverride: erpc
+  image:
+    repository: ghcr.io/erpc/erpc
+    tag: 0.0.49
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  ingress:
+    enabled: true
+    className: traefik-devnets
+    annotations:
+      ethpandaops.io/exposure: "public"
+    hosts:
+      - host: rpc.pq-devnet-4.ethpandaops.io
+        paths:
+          - path: /
+            pathType: Prefix
+
+  config: |
+    logLevel: info
+
+    database:
+      evmJsonRpcCache:
+        connectors:
+          - id: memory-cache
+            driver: memory # Refer to "memory" driver docs below
+            memory:
+              maxItems: 100000
+        policies:
+          # Cache all methods with finalized data including empty responses
+          - network: "*"
+            method: "*"
+            finality: finalized
+            empty: allow
+            connector: memory-cache
+            ttl: 0
+          # Cache unfinalized data only for 5 seconds (getLogs of a recent block) except empty responses
+          - network: "*"
+            method: "*"
+            finality: unfinalized
+            empty: ignore
+            connector: memory-cache
+            ttl: 5s
+          # Cache unknown finalization data (eth_trace*) only for 10 seconds
+          - network: "*"
+            method: "*"
+            finality: unknown
+            empty: ignore
+            connector: memory-cache
+            ttl: 10s
+          # Cache realtime data only for 2 seconds (eth_blockNumber, eth_gasPrice, etc) to reduce costs yet fresh enough data
+          - network: "*"
+            method: "*"
+            finality: realtime
+            empty: ignore
+            connector: memory-cache
+            ttl: 2s
+
+    server:
+      httpHostV4: "0.0.0.0"
+      listenV6: true
+      httpHostV6: "[::]"
+      httpPort: 4000
+      aliasing:
+        rules:
+          - matchDomain: "*"
+            serveProject: "main"
+            serveArchitecture: "evm"
+            serveChain: "708091750"
+
+    metrics:
+      enabled: true
+      hostV4: "0.0.0.0"
+      hostV6: "[::]"
+      port: 4001
+
+    projects:
+      - id: main
+        cors:
+          allowedOrigins:
+            - "https://*.ethpandaops.io"
+          allowedMethods: 
+            - "GET"
+            - "POST"
+            - "OPTIONS"
+          allowedHeaders:
+            - "Content-Type"
+        upstreamDefaults:
+          allowMethods:
+            - "eth_blockNumber"
+            - "eth_call"
+            - "eth_chainId"
+            - "eth_config"
+            - "eth_estimateGas"
+            - "eth_feeHistory"
+            - "eth_blobBaseFee"
+            - "eth_gasPrice"
+            - "eth_getBlockAccessList"
+            - "eth_getBlockAccessListByHash"
+            - "eth_getBlockAccessListByNumber"
+            - "eth_getBalance"
+            - "eth_getBlockByHash"
+            - "eth_getBlockByNumber"
+            - "eth_getBlockReceipts"
+            - "eth_getBlockTransactionCountByHash"
+            - "eth_getBlockTransactionCountByNumber"
+            - "eth_getCode"
+            - "eth_getFilterChanges"
+            - "eth_getLogs"
+            - "eth_getStorageAt"
+            - "eth_getTransactionByBlockHashAndIndex"
+            - "eth_getTransactionByBlockNumberAndIndex"
+            - "eth_getTransactionByHash"
+            - "eth_getTransactionCount"
+            - "eth_getTransactionReceipt"
+            - "eth_getProof"
+            - "eth_newBlockFilter"
+            - "eth_newPendingTransactionFilter"
+            - "eth_maxPriorityFeePerGas"
+            - "eth_sendRawTransaction"
+            - "eth_subscribe"
+            - "eth_syncing"
+            - "eth_uninstallFilter"
+            - "eth_unsubscribe"
+            - "net_listening"
+            - "net_version"
+            - "rpc_modules"
+            - "web3_clientVersion"
+            - "debug_getRawReceipts"
+            - "debug_traceBlock"
+            - "trace_transaction"
+            - "trace_block"
+        upstreams:
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-bootnode-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-ethlambda-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-grandine-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-12.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-13.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-14.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-15.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-16.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-17.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-18.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-19.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-20.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-21.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-22.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-23.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-24.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-25.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-26.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-27.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-28.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-29.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-30.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-31.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-32.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-33.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-34.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-35.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-36.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-37.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-38.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-39.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-40.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-41.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-42.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-43.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-44.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-45.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-46.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-47.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-48.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-49.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-50.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-51.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-52.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-53.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-54.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-55.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-56.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-57.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-58.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-59.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-60.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-61.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-62.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-63.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-64.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-65.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-66.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-large-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-large-unshaped-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-small-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-control-small-unshaped-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lighthouse-geth-observe-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-lodestar-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-12.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-13.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-14.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-15.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-16.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-17.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-18.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-19.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-20.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-21.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-nimbus-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-12.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-13.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-14.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-15.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-16.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-17.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-18.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-19.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-20.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-21.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-22.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-23.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-24.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-25.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-26.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-27.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-28.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-29.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-30.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-31.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-32.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-33.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-34.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-35.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-36.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-37.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-38.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-39.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-40.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-prysm-geth-observe-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-silver-geth-9.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-1.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-10.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-11.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-12.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-13.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-2.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-3.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-4.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-5.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-6.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-7.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-8.srv.pq-devnet-4.ethpandaops.io
+          - endpoint: https://<path:../../secrets.sops.yaml#ethereum | jsonPath {.testnets.pq-devnets.node_ingress.combined}>@rpc-teku-geth-9.srv.pq-devnet-4.ethpandaops.io
