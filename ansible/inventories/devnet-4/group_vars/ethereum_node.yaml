@@ -79,8 +79,12 @@ telemetry_interval_ms: "1000"
 telemetry_extra_events: ""
 telemetry_extra_events_list: "{{ telemetry_extra_events.split(',') | select | list }}"
 telemetry_vote_events_enabled: false
+telemetry_wap_enabled: false
 telemetry_events: >-
-  {{ (['pq', 'cl'] + (['cl-ptc', 'cl-attestation'] if telemetry_vote_events_enabled | bool else []) + telemetry_extra_events_list) | join(',') }}
+  {{ (['pq', 'cl']
+      + (['cl-ptc', 'cl-attestation'] if telemetry_vote_events_enabled | bool else [])
+      + telemetry_extra_events_list
+      + (['wap'] if telemetry_wap_enabled | bool and 'wap' not in telemetry_extra_events_list else [])) | join(',') }}
 telemetry_vote_slot_args: >-
   {{ ['--telemetry-ptc-slots=6,10,18,26', '--telemetry-attestation-slots=4,8,16,24'] if telemetry_vote_events_enabled | bool else [] }}
 
