@@ -1,6 +1,6 @@
 default_ethereum_client_images:
   ### Consensus layer clients
-  lighthouse: ethpandaops/lighthouse:pq-devnet-2-wap
+  lighthouse: ethpandaops/lighthouse:pq-devnet-2-wap-0bceedc
   lodestar: ethpandaops/lodestar:pq-devnet-2-wap
   nimbus: ethpandaops/nimbus-eth2:pq-devnet-2-wap
   prysm: ethpandaops/prysm-beacon-chain:pq-devnet-2-wap
