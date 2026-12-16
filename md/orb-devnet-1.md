@@ -19,10 +19,9 @@ Draft. Commits marked tentative are the current heads, not final pins.
 | Orbit consensus spec | [`ethereum/consensus-specs@pq-orbit`](https://github.com/ethereum/consensus-specs/tree/pq-orbit) ([`eda0e51e`](https://github.com/ethereum/consensus-specs/commit/eda0e51e7ff0411b57e2947a285225c4f5ad059a), tentative; `CORE_SIZE` 7,168, `ORBIT_SIZE` 1,024) |
 | Orbit EIP | [EIP-8558](https://github.com/ethereum/EIPs/blob/92808c5065daa5690cd46c1e6973bd30e8ae6be2/EIPS/eip-8558.md) (still lists `CORE_SIZE` 6,144, `ORBIT_SIZE` 2,048 and 8,192 ETH MaxEB; orb-devnet-1 follows `pq-orbit`) |
 | leanVM | [`bindings-v0.24.0`](https://github.com/leanEthereum/leanVM/releases/tag/bindings-v0.24.0) (`8b49ee6b`), single-layer leanXMSS at 160 bits |
-| Networking | gossipsub (no WOOF / waggle) |
 | PQ registration contract | EIP-8483 with 80-byte `pq_data` ([PR-12927](https://github.com/ethereum/EIPs/pull/12927)), [sys-asm#62](https://github.com/ethereum/sys-asm/pull/62) (tentative `bc5fa024`): 2,394-byte registrations (48 B BLS pubkey, 80 B `pq_data`, 2 B `sweep_threshold`, 2,264 B leanXMSS proof of possession at any leaf), 0.0005 ETH fee, up to 1,024 dequeued per block |
 | Telemetry | [`ethDreamer/pq-measurement-spec`](https://github.com/ethDreamer/pq-measurement-spec) `cl`, `orbit` and `cl-attestation` profiles (version TBD) |
-| Execution layer | Bogota with the sys-asm#62 contracts and the 0.24 lean-xmss verifier. `hegota-devnet-0` geth (used by orb-devnet-0) has the devnet-0 contracts with 144-bit checks, and `hegota-devnet-1` stays on leanVM 0.23, so neither can take these registrations; EL branch TBD |
+| Execution layer | Bogota with the sys-asm#62 contracts and the 0.24 lean-xmss verifier, branch TBD |
 
 ## Changes since orb-devnet-0
 
@@ -42,18 +41,17 @@ Draft. Commits marked tentative are the current heads, not final pins.
 | Heze (Hegotá, EL Bogota) | TBD |
 | PQ (orbit) | TBD, after every registration is finalized |
 
-At the PQ fork `upgrade_to_pq` first drops every registration written after the finalized slot (`remove_unfinalized_pq_registrations`), then sets each registered validator's XMSS pubkey and VRF root from its `pq_data`. **A validator without a finalized registration at the fork is exited.** `initialize_attesting_sets` then ranks the remaining active validators by `get_core_rank` (effective balance) into a core of `CORE_SIZE` and draws the orbit from the rest.
+Registrations written after the finalized slot are dropped at the PQ fork (`remove_unfinalized_pq_registrations`). **A validator without a finalized registration at the fork is exited.** The core is the `CORE_SIZE` highest effective balances (`get_core_rank`), the orbit is drawn from the rest.
 
 ## Genesis validators
 
-All `0x02` compounding with effective balances spread across 32–2,048 ETH, interleaved so every node's key range gets the full spread. The distribution must put the core cut-off well inside the range and leave a large orbit pool; exact groups TBD.
+All `0x02` compounding, effective balances spread across 32–2,048 ETH and interleaved across nodes; distribution TBD.
 
 ## Open
 
-- Heze and PQ fork epochs. The registration rate is bounded by gas (each request is a 2,394-byte call plus an on-chain leanXMSS verification); the PQ fork must come after the last registration is finalized.
+- Heze and PQ fork epochs; the registration rate is bounded by gas, not the 1,024 per block dequeue limit.
 - EB distribution and validator count.
-- Registration submitter: a tool that signs the proof of possession with each validator's 0.24 key and sends the requests with the fee.
-- EL branches with the sys-asm#62 bytecode and the 0.24 verifier.
+- EL branches.
 
 ## Tooling
 

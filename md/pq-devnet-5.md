@@ -24,7 +24,7 @@ Draft. Commits marked tentative are the current heads, not final pins. The orbit
 | Seed derivation | [ERC-8517](https://github.com/ethereum/ERCs/blob/c431c06599b67dc7cd8385339b930fef0dfad507/ERCS/erc-8517.md) |
 | Keystore | [ERC-8519](https://github.com/ethereum/ERCs/blob/c3874cb53668850bddb0409aa4e27bfcfa0670e9/ERCS/erc-8519.md) |
 | Telemetry | [`ethDreamer/pq-measurement-spec`](https://github.com/ethDreamer/pq-measurement-spec) (version TBD, needs waggle events) |
-| Execution layer | Bogota with the sys-asm#62 contracts and the 0.24 lean-xmss verifier. `hegota-devnet-1` stays on leanVM 0.23 (36 B keys), so its EL builds cannot take these registrations; EL branch TBD |
+| Execution layer | Bogota with the sys-asm#62 contracts and the 0.24 lean-xmss verifier, branch TBD |
 
 ## Fork schedule
 
@@ -34,7 +34,7 @@ Draft. Commits marked tentative are the current heads, not final pins. The orbit
 | Heze (Hegotá, EL Bogota) | TBD |
 | PQ | TBD, after every registration is in the state |
 
-Validators start with BLS keys only. After Heze, each validator sends its registration to the contract; the EL emits them as `VALIDATOR_PQ_REGISTRATION_REQUEST_TYPE` (`0x05`) requests and the CL stores them in `validator_pq_registrations`. At the PQ fork `upgrade_to_pq` sets every registered validator's XMSS pubkey and VRF root from its `pq_data`. **A validator without a registration at the fork is exited** (legacy keys derived from its BLS pubkey, withdrawable after at most `UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY`), so the gap between the forks must fit every genesis validator's registration.
+**A validator without a registration at the PQ fork is exited**, so the gap between the forks must fit every genesis validator's registration.
 
 ## Changes since pq-devnet-2
 
@@ -49,9 +49,8 @@ Validators start with BLS keys only. After Heze, each validator sends its regist
 
 ## Open
 
-- Heze and PQ fork epochs. The registration rate is bounded by gas (each request is a 2,394-byte call plus an on-chain leanXMSS verification), not by the 1,024 per block dequeue limit; the gap follows from the validator count.
-- Registration submitter: a tool that signs the proof of possession with each validator's 0.24 key and sends the requests with the fee.
-- EL branches with the sys-asm#62 bytecode and the 0.24 verifier.
+- Heze and PQ fork epochs; the registration rate is bounded by gas, not the 1,024 per block dequeue limit.
+- EL branches.
 - WOOF and waggle commits, `PUSH_PHASE` and `REQUEST_DELAY` values, taken from the pq-devnet-3 and pq-devnet-4 results.
 - Validator and node counts.
 
